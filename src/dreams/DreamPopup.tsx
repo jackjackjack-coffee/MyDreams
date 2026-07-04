@@ -38,7 +38,7 @@ export function DreamPopup({ dream, onClose }: Props) {
       className="absolute inset-0 z-20 flex items-center justify-center bg-black/40 backdrop-blur-sm"
       style={{ cursor: 'auto' }}
     >
-      <div className="w-[28rem] max-w-[90vw] rounded-lg bg-black/80 p-5 text-white/90 ring-1 ring-white/10 backdrop-blur">
+      <div className="modal-pop w-[28rem] max-w-[90vw] rounded-lg bg-black/80 p-5 text-white/90 ring-1 ring-white/10 backdrop-blur">
         <div className="mb-3 text-[11px] uppercase tracking-widest text-white/40">
           A dream · {timeAgo(dream.created_at)}
         </div>

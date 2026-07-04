@@ -30,6 +30,11 @@ const frag = /* glsl */ `
     float glow = pow(1.0 - clamp(h * 1.8, 0.0, 1.0), 3.0);
     col += uHorizonGlow * glow * 0.6;
 
+    // Soft Reinhard-style compression. ShaderMaterials skip the renderer's
+    // tone mapping, so without this the horizon band exceeds 1.0 and the
+    // bloom pass smears it into a white-out across the whole frame.
+    col = col / (1.0 + 0.35 * col);
+
     gl_FragColor = vec4(col, 1.0);
   }
 `;

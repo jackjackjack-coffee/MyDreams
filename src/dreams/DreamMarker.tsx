@@ -1,23 +1,28 @@
 import { useMemo, useRef } from 'react';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Sparkles } from '@react-three/drei';
 import { terrainHeight } from '../world/terrain/heightmap';
+import { getAimedDream } from './aim';
 import { DREAM_COLORS, type Dream } from './types';
+
+export const MARKER_STEM_HEIGHT = 1.4;
 
 type Props = {
   dream: Dream;
-  onSelect: (dream: Dream) => void;
 };
 
 // A dream marker is part of the flora — a tall wishing-stem with a brighter,
-// pulsing, color-coded bloom. Walk up and click to read.
-export function DreamMarker({ dream, onSelect }: Props) {
+// pulsing, color-coded bloom. Selection is aim-based (see Dreams.tsx): when
+// the player looks at the bloom from within reach it brightens and the HUD
+// shows a prompt; clicking opens it.
+export function DreamMarker({ dream }: Props) {
   const color = DREAM_COLORS[dream.kind];
   const y = useMemo(() => terrainHeight(dream.x, dream.z), [dream.x, dream.z]);
 
   const bloomRef = useRef<THREE.Mesh>(null);
   const haloRef = useRef<THREE.Mesh>(null);
+  const glow = useRef(0); // 0 = idle, 1 = aimed at
 
   const bloomMat = useMemo(
     () =>
@@ -69,38 +74,29 @@ export function DreamMarker({ dream, onSelect }: Props) {
     [color],
   );
 
-  // Gentle breathing pulse so markers feel alive.
-  useFrame(({ clock }) => {
+  // Gentle breathing pulse, swelling brighter while aimed at.
+  useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime;
     const seed = dream.id.charCodeAt(0) * 0.13;
-    const pulse = 0.92 + Math.sin(t * 1.6 + seed) * 0.08;
+    const aimed = getAimedDream()?.id === dream.id;
+    glow.current = THREE.MathUtils.lerp(
+      glow.current,
+      aimed ? 1 : 0,
+      1 - Math.exp(-10 * delta),
+    );
+    const g = glow.current;
+
+    const pulse = 0.92 + Math.sin(t * 1.6 + seed) * 0.08 + g * 0.3;
     if (bloomRef.current) bloomRef.current.scale.setScalar(pulse);
     if (haloRef.current) haloRef.current.scale.setScalar(pulse * 1.05);
+    bloomMat.emissiveIntensity = 3 + g * 2.5;
+    haloMat.opacity = 0.35 + g * 0.25;
   });
 
-  const handleClick = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation();
-    onSelect(dream);
-  };
-
-  const handlePointerOver = (e: ThreeEvent<PointerEvent>) => {
-    e.stopPropagation();
-    document.body.style.cursor = 'pointer';
-  };
-
-  const handlePointerOut = () => {
-    document.body.style.cursor = '';
-  };
-
-  const stemH = 1.4;
+  const stemH = MARKER_STEM_HEIGHT;
 
   return (
-    <group
-      position={[dream.x, y, dream.z]}
-      onClick={handleClick}
-      onPointerOver={handlePointerOver}
-      onPointerOut={handlePointerOut}
-    >
+    <group position={[dream.x, y, dream.z]}>
       {/* Stem */}
       <mesh material={stemMat} position={[0, stemH / 2, 0]}>
         <cylinderGeometry args={[0.05, 0.08, stemH, 6]} />
