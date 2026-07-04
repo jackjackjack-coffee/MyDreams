@@ -65,11 +65,17 @@ Don't expect localhost to work when Claude is running on the web. Always check t
 10. ✅ Video uploads — same `dream-media` bucket, 50 MB cap, MP4/WebM/MOV, picker + drag-drop, caption, popup player
 11. 🟡 Dream popup viewer — text + image + video all working; step is effectively done
 12. 🟡 Safety pass — text + image: 500-char cap, profanity filter, Report button, 5 MB image cap. Still pending: rate limit, moderation queue.
-13. ⏳ Polish + deploy to Vercel — Vercel preview auto-deploys already working
+13. 🟡 Polish — **"publishable game" pass done** (branch `claude/game-quality-refinement-v1mhv0`): title/loading screen, instanced wind-blown grass (~48k blades, 1 draw call), knee-high ground-fog patches, fully procedural WebAudio soundscape (pad + wind + chimes + footsteps + UI sounds, zero audio files), head bob + smooth acceleration + Shift-sprint, crosshair + aim-based marker interaction (replaces pointer raycast, distance-gated), quality presets (Low/Med/High) + adaptive resolution, film grain + SMAA, error boundary + WebGL guard, favicon + OG meta. Vercel deploy still pending.
+
+**Important fixes shipped in the polish pass (don't regress):**
+- `Environment preset="sunset"` was replaced with a **procedural** `<Environment>` (sky dome + glow blobs rendered into the env map). The preset fetched an HDR from a CDN at runtime and **crashed the whole app** when unreachable.
+- Player `RigidBody` has `ccd` and a **safety net** in `Player.tsx` (teleport back above terrain if fallen through, world-edge clamp at r=105). On slow first loads the terrain collider registers a frame after the player starts falling — without the net you fall through the world forever.
+- `SkyDome` shader now Reinhard-compresses its output; ShaderMaterials skip tone mapping, so without it the >1.0 horizon band made Bloom white out the whole screen. Bloom is threshold 0.55 / intensity 1.15 — don't lower the threshold back down.
+- `?nopost` URL param disables post-processing (QA escape hatch). In dev builds `window.__playerPos` exposes the live player position for headless tests.
 
 **Branch / PR state:**
-- Active branch: `claude/fervent-meitner-AJEqQ`
-- Open draft PR: #3 — covers step 10 (video uploads), built on top of PR #2 (steps 4–9)
+- Active branch: `claude/game-quality-refinement-v1mhv0` (polish pass, PR open as draft)
+- Earlier: PR #3 (video uploads) — check whether merged
 - **User must re-run `supabase/schema.sql`** in their Supabase SQL editor if not already done — re-runnable, adds `media_url` column + storage bucket + policies, no data loss.
 
 **Next-PR backlog:**
@@ -180,9 +186,12 @@ src/world/
 
 ## Settings already in place
 
-- **Mouse sensitivity slider** lives in `src/ui/Settings.tsx`. Top-right gear button when pointer is unlocked. Persisted to `localStorage` under key `mydreams.mouseSensitivity` (default `1.0`, range `0.1`–`3.0`).
-- **Keyboard map:** WASD + arrows for movement, Space for jump (see `KEYS` in `App.tsx`).
+- **Mouse sensitivity slider** lives in `src/ui/Settings.tsx`. Top-right button when pointer is unlocked. Persisted to `localStorage` under key `mydreams.mouseSensitivity` (default `1.0`, range `0.1`–`3.0`).
+- **Sound volume + mute** — same panel, persisted under `mydreams.volume` / `mydreams.muted`. Audio engine is `src/audio/engine.ts` (all procedural WebAudio, no files).
+- **Graphics quality** (Low/Medium/High) — same panel, persisted under `mydreams.quality`; profiles live in `src/settings/quality.ts` (grass count, max DPR, shadows, SMAA). Resolution also self-adapts via drei `PerformanceMonitor`.
+- **Keyboard map:** WASD + arrows for movement, Space for jump, Shift for sprint, E to leave a dream (see `KEYS` in `App.tsx`).
 - **Esc** releases pointer lock (browser default).
+- **New UI files:** `src/ui/TitleScreen.tsx` (loading + Begin), `src/ui/Hud.tsx` (crosshair + aim prompt). Aim state crosses the Canvas boundary via `src/dreams/aim.ts`.
 
 ---
 

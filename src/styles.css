@@ -14,3 +14,49 @@ body,
   color: #fff;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+
+/* Title screen content drifts up and fades in. */
+@keyframes title-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.title-fade-in {
+  animation: title-fade-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Modals and panels pop in gently instead of appearing instantly. */
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-pop {
+  animation: modal-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Black scrim that lifts as the player enters the garden. */
+@keyframes veil-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.veil-fade {
+  animation: veil-fade 2.4s ease-in-out 0.4s both;
+}

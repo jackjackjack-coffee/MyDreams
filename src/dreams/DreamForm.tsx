@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Filter } from 'bad-words';
 import { placeDream } from './store';
 import { getPlayerPos } from './playerPos';
+import { placeDreamSound } from '../audio/engine';
 
 const MAX_LEN = 500;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -128,6 +129,7 @@ export function DreamForm({ open, onClose }: Props) {
       const res = await placeDream({ kind: 'text', text: trimmed, x, z });
       setSubmitting(false);
       if (!res.ok) { setError(res.error); return; }
+      placeDreamSound();
       onClose();
       return;
     }
@@ -151,6 +153,7 @@ export function DreamForm({ open, onClose }: Props) {
       });
       setSubmitting(false);
       if (!res.ok) { setError(res.error); return; }
+      placeDreamSound();
       onClose();
       return;
     }
@@ -174,6 +177,7 @@ export function DreamForm({ open, onClose }: Props) {
       });
       setSubmitting(false);
       if (!res.ok) { setError(res.error); return; }
+      placeDreamSound();
       onClose();
     }
   };
@@ -191,7 +195,7 @@ export function DreamForm({ open, onClose }: Props) {
     >
       <form
         onSubmit={handleSubmit}
-        className="w-[28rem] max-w-[90vw] rounded-lg bg-black/80 p-5 text-white/90 ring-1 ring-white/10 backdrop-blur"
+        className="modal-pop w-[28rem] max-w-[90vw] rounded-lg bg-black/80 p-5 text-white/90 ring-1 ring-white/10 backdrop-blur"
       >
         <h2 className="mb-1 text-lg font-light tracking-wide">Leave a dream</h2>
         <p className="mb-3 text-xs text-white/50">

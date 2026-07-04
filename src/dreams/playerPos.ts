@@ -6,6 +6,11 @@ export function setPlayerPos(x: number, y: number, z: number) {
   pos.x = x;
   pos.y = y;
   pos.z = z;
+  // Dev-only hook so automated tests (headless browser) can read the live
+  // position without reaching into module state.
+  if (import.meta.env.DEV) {
+    (window as unknown as { __playerPos?: typeof pos }).__playerPos = pos;
+  }
 }
 
 export function getPlayerPos() {
