@@ -73,8 +73,25 @@ Don't expect localhost to work when Claude is running on the web. Always check t
 - `SkyDome` shader now Reinhard-compresses its output; ShaderMaterials skip tone mapping, so without it the >1.0 horizon band made Bloom white out the whole screen. Bloom is threshold 0.55 / intensity 1.15 — don't lower the threshold back down.
 - `?nopost` URL param disables post-processing (QA escape hatch). In dev builds `window.__playerPos` exposes the live player position for headless tests.
 
+**Sound rework (branch `claude/sound-quality-improvements-9eoqp2`):** the first
+procedural soundscape read as harsh, so it was rebuilt for "peaceful": a
+generated convolution reverb (decaying-noise impulse response — still zero
+audio files) that everything runs through, the drone moved from a D2 minor
+chord (constant 73 Hz hum) up to an airy Dsus2 starting at D3, wind switched
+from white to pink noise through a wandering low-pass with slow stereo drift,
+bells got 15 ms soft attacks (no more "alarm ping" clicks) and sometimes answer
+themselves across the stereo field, note sequences are scheduled on the
+AudioContext clock instead of `setTimeout`, footstep cadence dropped from
+4.2/s to ~3.4/s with a softer two-layer grass sound, and a safety compressor
+sits on the master bus. The engine's graph builders (`createChain`,
+`startPad`, `startWind`, `bell`) take any `BaseAudioContext`, so QA can render
+the mix on an `OfflineAudioContext` to check levels and export a WAV preview.
+Headless render note: use `--use-angle=swiftshader` — `--use-gl=angle` breaks
+the post chain (gray frames + depth-stencil blit errors) in the container.
+
 **Branch / PR state:**
-- Active branch: `claude/game-quality-refinement-v1mhv0` (polish pass, PR open as draft)
+- Active branch: `claude/sound-quality-improvements-9eoqp2` (sound rework, on top of the polish pass)
+- Earlier: `claude/game-quality-refinement-v1mhv0` (polish pass, PR open as draft)
 - Earlier: PR #3 (video uploads) — check whether merged
 - **User must re-run `supabase/schema.sql`** in their Supabase SQL editor if not already done — re-runnable, adds `media_url` column + storage bucket + policies, no data loss.
 
