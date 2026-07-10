@@ -31,7 +31,9 @@ const JUMP_COOLDOWN = 0.3;
 const WORLD_RADIUS = 105;
 
 // Head bob: subtle vertical bounce + slight side sway, scaled by speed.
-const BOB_FREQUENCY = 2.1; // strides per second at walk speed
+// 1.7 strides/s ≈ 3.4 footfalls/s at walk speed — a relaxed stroll; the old
+// 2.1 put footsteps at 4.2/s, which read as anxious machine-gun tapping.
+const BOB_FREQUENCY = 1.7;
 const BOB_VERTICAL = 0.045;
 const BOB_LATERAL = 0.025;
 
